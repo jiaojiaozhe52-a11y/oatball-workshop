@@ -1,7 +1,7 @@
 import { CuratedRecipe, FlavorMode } from '../types';
 import { CURATED_RECIPES } from '../data/recipes';
 import { calculateBallMacros } from '../utils/nutrition';
-import { PearlGarland } from './RibbonBow';
+import { PearlGarland } from './PearlDecor';
 import { RococoTileFrame } from './RococoReliefFrame';
 import { CameoPhoto, SalonCard } from './SalonFrame';
 
@@ -26,11 +26,11 @@ export function MenuView({ mode, onPickRecipe }: MenuViewProps) {
           className={`text-3xl sm:text-4xl font-bold ${accentText}`}
           style={{ fontFamily: 'var(--font-display)' }}
         >
-          12 款主流实拍食谱
+          12 款燕麦球灵感
         </h1>
         <PearlGarland mode={mode} className="max-w-[200px] mx-auto pt-0.5" />
         <p className="text-xs sm:text-sm text-[#937684]">
-          点任意一款即可把三层食材摊在蕾丝盘上
+          点一下就能改配方 · 营养值为估算
         </p>
       </div>
 
@@ -61,7 +61,7 @@ export function MenuView({ mode, onPickRecipe }: MenuViewProps) {
                 <div className="relative z-20 space-y-1">
                   <div className="text-base font-bold text-[#4F3D47]">{recipe.title}</div>
                   <div className="text-xs font-bold text-[#C85586] tabular-nums">
-                    燕麦 {recipe.recommendedOatGrams}g · {macros.kcal} kcal
+                    燕麦 {recipe.recommendedOatGrams}g · 约 {macros.kcal} kcal
                   </div>
                   <p className="text-xs text-[#937684] leading-relaxed line-clamp-2 max-w-[205px]">
                     {recipe.story}
@@ -100,7 +100,7 @@ export function MenuView({ mode, onPickRecipe }: MenuViewProps) {
                 <div className="relative z-20 space-y-1">
                   <div className="text-base font-bold text-[#4F3D47]">{recipe.title}</div>
                   <div className="text-xs font-bold text-[#3C9E9A] tabular-nums">
-                    燕麦 {recipe.recommendedOatGrams}g · 蛋白 {macros.protein}g
+                    燕麦 {recipe.recommendedOatGrams}g · 蛋白约 {macros.protein}g
                   </div>
                   <p className="text-xs text-[#937684] leading-relaxed line-clamp-2 max-w-[205px]">
                     {recipe.story}

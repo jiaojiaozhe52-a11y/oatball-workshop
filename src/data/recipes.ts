@@ -2,22 +2,22 @@ import { BallSelection, ChilledBall, CuratedRecipe, TastingLog } from '../types'
 
 export const REAL_PHOTOS = {
   // Interactive surprise-ritual stages
-  wholeRolled: '/src/assets/images/oatball_whole_rolled_1798538329290.jpg',
-  wrappedParcel: '/src/assets/images/oatball_wrapped_parcel_1798538330831.jpg',
+  wholeRolled: './pantry/oatball_whole_rolled_1798538329290.webp',
+  wrappedParcel: './pantry/oatball_wrapped_parcel_1798538330831.webp',
   // Studio-lit realistic halved cross-section photos (referenced from real oat-ball ratios)
-  bananaSesame: '/src/assets/images/oatball_cut_banana_sesame_1798546012737.jpg',
-  taroCheese: '/src/assets/images/oatball_cut_taro_cheese_1798546013378.jpg',
-  matchaChocolate: '/src/assets/images/oatball_cut_matcha_chocolate_1798546597552.jpg',
-  cocoaBanana: '/src/assets/images/oatball_cut_cocoa_banana_1798546015459.jpg',
-  matchaBlueberry: '/src/assets/images/oatball_cut_matcha_blueberry_1798546595850.jpg',
-  cocoaPumpkinBlueberry: '/src/assets/images/oatball_cut_cocoa_pumpkin_blueberry_1798547216917.jpg',
-  sesameBanana: '/src/assets/images/oatball_cut_sesame_banana_1798546055001.jpg',
-  tomatoHam: '/src/assets/images/oatball_cut_tomato_ham_1798546019047.jpg',
-  spicyTomatoCheese: '/src/assets/images/oatball_cut_spicy_tomato_cheese_1798547219846.jpg',
-  seaweedEgg: '/src/assets/images/oatball_cut_seaweed_egg_1798546018128.jpg',
-  yolkCheese: '/src/assets/images/oatball_cut_yolk_cheese_1798546054008.jpg',
-  sandwichBall: '/src/assets/images/oatball_cut_sandwich_ball_1798546086148.jpg',
-  potatoEgg: '/src/assets/images/oatball_cut_potato_egg_1798546085971.jpg',
+  bananaSesame: './pantry/oatball_cut_banana_sesame_1798546012737.webp',
+  taroCheese: './pantry/oatball_cut_taro_cheese_1798546013378.webp',
+  matchaChocolate: './pantry/oatball_cut_matcha_chocolate_1798546597552.webp',
+  cocoaBanana: './pantry/oatball_cut_cocoa_banana_1798546015459.webp',
+  matchaBlueberry: './pantry/oatball_cut_matcha_blueberry_1798546595850.webp',
+  cocoaPumpkinBlueberry: './pantry/oatball_cut_cocoa_pumpkin_blueberry_1798547216917.webp',
+  sesameBanana: './pantry/oatball_cut_sesame_banana_1798546055001.webp',
+  tomatoHam: './pantry/oatball_cut_tomato_ham_1798546019047.webp',
+  spicyTomatoCheese: './pantry/oatball_cut_spicy_tomato_cheese_1798547219846.webp',
+  seaweedEgg: './pantry/oatball_cut_seaweed_egg_1798546018128.webp',
+  yolkCheese: './pantry/oatball_cut_yolk_cheese_1798546054008.webp',
+  sandwichBall: './pantry/oatball_cut_sandwich_ball_1798546086148.webp',
+  potatoEgg: './pantry/oatball_cut_potato_egg_1798546085971.webp',
 };
 
 export const CURATED_RECIPES: CuratedRecipe[] = [
@@ -69,7 +69,7 @@ export const CURATED_RECIPES: CuratedRecipe[] = [
       core: 'core_banana',
     },
     image: REAL_PHOTOS.sesameBanana,
-    story: '黑芝麻粉 8g 揉进燕麦皮，内馅用干噎酸奶裹住香蕉，冷藏一夜饱腹感拉满。',
+    story: '黑芝麻粉 揉进燕麦皮，内馅用干噎酸奶裹住香蕉，一口有三种口感。',
     isHighProtein: true,
   },
   {
@@ -103,7 +103,7 @@ export const CURATED_RECIPES: CuratedRecipe[] = [
       core: 'core_banana',
     },
     image: REAL_PHOTOS.cocoaBanana,
-    story: '可可粉 2g 配奇亚籽 5g 做出微苦外壳，内藏希腊酸奶与软糯香蕉段。',
+    story: '可可粉 配奇亚籽 做出微苦外壳，内藏希腊酸奶与软糯香蕉段。',
   },
   {
     id: 'sweet_taro_cheese',
@@ -138,7 +138,7 @@ export const CURATED_RECIPES: CuratedRecipe[] = [
       core: 'core_ham_floss',
     },
     image: REAL_PHOTOS.tomatoHam,
-    story: '依次涂番茄酱、铺酥肉松、加火腿片收紧，像手握低卡咸口披萨饭团。',
+    story: '依次涂番茄酱、铺酥肉松、加火腿片收紧，像手握咸口披萨饭团。',
     isHighProtein: true,
   },
   {
@@ -155,7 +155,7 @@ export const CURATED_RECIPES: CuratedRecipe[] = [
       core: 'core_soft_egg',
     },
     image: REAL_PHOTOS.seaweedEgg,
-    story: '海苔碎拌进燕麦皮，包入整颗溏心蛋和肉松，切开金黄流心超满足。',
+    story: '海苔碎拌进燕麦皮，包入溏心蛋和肉松，切开金黄流心超满足。',
     isHighProtein: true,
   },
   {
@@ -172,7 +172,7 @@ export const CURATED_RECIPES: CuratedRecipe[] = [
       core: 'core_salted_yolk_cheese',
     },
     image: REAL_PHOTOS.yolkCheese,
-    story: '咸蛋黄粉 5g 揉皮，内里是肉松、咸蛋黄与半片芝士，沙感香浓。',
+    story: '咸蛋黄粉 揉皮，内里是肉松、咸蛋黄与芝士片，沙感香浓。',
     isHighProtein: true,
   },
   {
@@ -189,7 +189,7 @@ export const CURATED_RECIPES: CuratedRecipe[] = [
       core: 'core_ham_floss',
     },
     image: REAL_PHOTOS.spicyTomatoCheese,
-    story: '番茄辣松 5g 定风味，配 15g 奶酪与肉松，微辣咸香唤醒早晨。',
+    story: '番茄辣松 定风味，配 奶酪与肉松，微辣咸香唤醒早晨。',
     isHighProtein: true,
   },
   {
@@ -224,7 +224,7 @@ export const CURATED_RECIPES: CuratedRecipe[] = [
       core: 'core_soft_egg',
     },
     image: REAL_PHOTOS.potatoEgg,
-    story: '用绵软土豆泥替代高热量沙拉酱，裹住一颗鸡蛋，温柔又顶饿。',
+    story: '用绵软土豆泥替代高热量沙拉酱，裹住鸡蛋，温柔又顶饿。',
     isLowCal: true,
   },
 ];
@@ -238,10 +238,7 @@ export interface CutPhotoEntry {
 
 export interface CutPhotoMatch {
   image: string;
-  label: string;
   isExact: boolean;
-  matchedCount: number;
-  mismatchedLayers: string[];
 }
 
 export const PHOTO_CATALOG: CutPhotoEntry[] = [
@@ -263,106 +260,9 @@ export const PHOTO_CATALOG: CutPhotoEntry[] = [
   },
 ];
 
-/**
- * Honest layer-weighted studio photo matcher:
- * - Returns isExact: true ONLY when outer + middle + core all match 3/3.
- * - Heavily weights middle & core visually so pumpkin/sauce/filling colors stay faithful.
- */
+// Matching all three layers is required. Every other selection is rendered by Cut.
 export function matchCutPhoto(selection: BallSelection, mode: 'sweet' | 'savory'): CutPhotoMatch {
-  const candidates = PHOTO_CATALOG.filter((entry) => entry.mode === mode);
-  let best = candidates[0];
-  let bestScore = -1;
-
-  for (const entry of candidates) {
-    const outerHit = entry.selection.outer === selection.outer ? 1 : 0;
-    const midHit = entry.selection.middle === selection.middle ? 1 : 0;
-    const coreHit = entry.selection.core === selection.core ? 1 : 0;
-    const score = outerHit * 3 + midHit * 5 + coreHit * 4;
-    if (score > bestScore) {
-      bestScore = score;
-      best = entry;
-    }
-  }
-
-  const mismatchedLayers: string[] = [];
-  if (best.selection.outer !== selection.outer) mismatchedLayers.push('燕麦皮');
-  if (best.selection.middle !== selection.middle) mismatchedLayers.push('中层酱');
-  if (best.selection.core !== selection.core) mismatchedLayers.push('主夹心');
-
-  return {
-    image: best.image,
-    label: best.label,
-    isExact: mismatchedLayers.length === 0,
-    matchedCount: 3 - mismatchedLayers.length,
-    mismatchedLayers,
-  };
-}
-
-export function resolveRealPhoto(selection: BallSelection, mode: 'sweet' | 'savory'): string {
-  return matchCutPhoto(selection, mode).image;
-}
-
-export function createStarterFridgeBalls(): ChilledBall[] {
-  const now = Date.now();
-  return [
-    {
-      id: 'starter_ready_1',
-      name: '香蕉黑芝麻燕麦球',
-      mode: 'sweet',
-      selection: {
-        outer: 'oat_plain_sweet',
-        middle: 'mid_sesame_sauce',
-        core: 'core_banana',
-      },
-      size: 40,
-      count: 2,
-      remainingCount: 2,
-      createdAt: now - 9.2 * 3600 * 1000,
-      readyAt: now - 1.2 * 3600 * 1000,
-      chillHours: 8,
-      moodNote: '已冷藏定型，点击「立即切开」看横截面',
-      image: REAL_PHOTOS.bananaSesame,
-    },
-    {
-      id: 'starter_chilling_2',
-      name: '番茄肉松火腿燕麦球',
-      mode: 'savory',
-      selection: {
-        outer: 'oat_savory_plain',
-        middle: 'mid_ketchup',
-        core: 'core_ham_floss',
-      },
-      size: 35,
-      count: 2,
-      remainingCount: 2,
-      createdAt: now - 3.2 * 3600 * 1000,
-      readyAt: now + 4.8 * 3600 * 1000,
-      chillHours: 8,
-      moodNote: '配杯热豆浆，慢慢吃',
-      image: REAL_PHOTOS.tomatoHam,
-    },
-  ];
-}
-
-export function createStarterTastingLogs(): TastingLog[] {
-  const now = Date.now();
-  return [
-    {
-      id: 'log_seed_1',
-      name: '抹茶流心黑巧球',
-      mode: 'sweet',
-      selection: {
-        outer: 'oat_matcha_skin',
-        middle: 'mid_dry_yogurt',
-        core: 'core_chocolate',
-      },
-      size: 40,
-      kcal: 198,
-      protein: 8.6,
-      rating: 5,
-      note: '切开瞬间巧克力浓醇流心，配黑咖啡满分！',
-      image: REAL_PHOTOS.matchaChocolate,
-      enjoyedAt: now - 26 * 3600 * 1000,
-    },
-  ];
+ const hit=PHOTO_CATALOG.find(e=>e.mode===mode && e.selection.outer===selection.outer &&
+    e.selection.middle===selection.middle && e.selection.core===selection.core)
+ return {isExact:!!hit,image:hit?.image??''}
 }

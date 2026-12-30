@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react';
+import {Cut} from './Cut'
 import { Box, Disc } from 'lucide-react';
 import { FlavorMode, Ingredient, LayerKey } from '../types';
-import { CutPhotoMatch, REAL_PHOTOS } from '../data/recipes';
+import { REAL_PHOTOS } from '../data/recipes';
 import { AngelRoseKnife } from './AngelRoseKnife';
 import { ExplodedStack3D } from './ExplodedStack3D';
 import { FlatIllustratedBall } from './FlatIllustratedBall';
-import { HalvedCrossSectionSVG } from './HalvedCrossSectionSVG';
-import { PastelStar } from './PixelSwirlDecor';
-import { SilverSparkle } from './RibbonBow';
+
+import { PastelStar } from './PearlDecor';
+import { SilverSparkle } from './PearlDecor';
 import { RococoPlateHalo } from './RococoReliefFrame';
 
 export type PlatePhase = 'flat' | 'gathering' | 'wrapping' | 'slicing' | 'revealed';
 export type StageViewMode = '3d' | 'flat';
-export type RevealViewMode = 'photo' | 'exact';
+
 
 interface PlateStageProps {
   phase: PlatePhase;
@@ -23,20 +23,13 @@ interface PlateStageProps {
   outerItem: Ingredient;
   middleItem: Ingredient;
   coreItem: Ingredient;
-  photoMatch: CutPhotoMatch;
+
   displayName: string;
   layerVersions: Record<LayerKey, number>;
   activeLayer: LayerKey;
   onTapLayer: (layer: LayerKey) => void;
 }
 
-/**
- * Dual-mode dining stage uniting the user's pink lace plate + fork & knife placemat
- * with couture pearl-beaded framing, satin ribbon accents, and honest reveal views:
- * - Exact 3/3 combo matches open straight to their studio food photograph.
- * - Custom unshot combos default to an accurate color-matched HalvedCrossSectionSVG,
- *   with a clean toggle to inspect the closest studio photo texture.
- */
 export function PlateStage({
   phase,
   stageMode,
@@ -46,20 +39,12 @@ export function PlateStage({
   outerItem,
   middleItem,
   coreItem,
-  photoMatch,
+
   displayName,
   layerVersions,
   activeLayer,
   onTapLayer,
 }: PlateStageProps) {
-  const [revealView, setRevealView] = useState<RevealViewMode>(
-    photoMatch.isExact ? 'photo' : 'exact'
-  );
-
-  useEffect(() => {
-    setRevealView(photoMatch.isExact ? 'photo' : 'exact');
-  }, [photoMatch.isExact, photoMatch.image, outerItem.id, middleItem.id, coreItem.id]);
-
   const isSweet = mode === 'sweet';
   const frameBorder = isSweet ? 'border-[#F5C5D9]' : 'border-[#AEE2DF]';
   const activePill = isSweet ? 'bg-[#E676A2] text-white' : 'bg-[#4AB3AE] text-white';
@@ -68,7 +53,7 @@ export function PlateStage({
   const use3DCanvas = showPrepLayers && stageMode === '3d';
 
   return (
-    <div className="relative w-full aspect-[16/11] max-w-[450px] mx-auto rounded-[24px] overflow-visible">
+    <div className="stage-box relative w-full aspect-[16/11] max-w-[450px] mx-auto rounded-[24px] overflow-visible">
       <div
         className={`relative w-full h-full rounded-[24px] overflow-hidden border-2 ${frameBorder} shadow-[0_12px_28px_rgba(166,104,132,0.16)] ${
           use3DCanvas
@@ -93,7 +78,7 @@ export function PlateStage({
               }}
             >
               <img
-                src="/assets/aistudio/____5__65873376.jpg"
+                src="./pantry/____5__65873376.jpg"
                 alt=""
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover lace-plate-cool"
@@ -118,7 +103,7 @@ export function PlateStage({
         {!use3DCanvas && (
           <>
             <img
-              src="/assets/aistudio/____5__65873376.jpg"
+              src="./pantry/____5__65873376.jpg"
               alt="白色蕾丝餐盘与刀叉餐垫"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover lace-plate-cool select-none pointer-events-none"
@@ -256,7 +241,7 @@ export function PlateStage({
 
               {phase === 'revealed' && (
                 <div
-                  key={`${revealView}-${photoMatch.image}-${outerItem.id}-${middleItem.id}-${coreItem.id}`}
+                  key={`${outerItem.id}-${middleItem.id}-${coreItem.id}`}
                   className="relative w-[96%] h-[96%] flex items-center justify-center animate-cut-reveal"
                 >
                   {/* Full 360° embossed white-porcelain Rococo plate halo under revealed photo */}
@@ -266,21 +251,7 @@ export function PlateStage({
                   />
                   <div className={`relative w-[92%] h-[92%] rounded-full p-[5px] ${pearlRing}`}>
                     <div className="relative w-full h-full rounded-full overflow-hidden bg-white">
-                      {revealView === 'photo' ? (
-                        <img
-                          src={photoMatch.image}
-                          alt={`${displayName} ${photoMatch.isExact ? '同款实拍切面' : '相近口味实拍参考'}`}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <HalvedCrossSectionSVG
-                          mode={mode}
-                          outerItem={outerItem}
-                          middleItem={middleItem}
-                          coreItem={coreItem}
-                        />
-                      )}
+                      <Cut s={{outer:outerItem.id,middle:middleItem.id,core:coreItem.id}} mode={mode} name={displayName}/>
                     </div>
                   </div>
                 </div>
@@ -301,42 +272,6 @@ export function PlateStage({
           </div>
         )}
 
-        {/* Reveal-mode honest badge & custom combo toggle */}
-        {phase === 'revealed' && photoMatch.isExact && (
-          <div className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-white/94 border border-[#F4C2D7] text-[11px] font-bold text-[#723652] shadow-xs">
-            同款实拍
-          </div>
-        )}
-        {phase === 'revealed' && !photoMatch.isExact && (
-          <div
-            className={`absolute top-2.5 right-2.5 z-20 inline-flex p-0.5 rounded-full bg-white/94 border ${frameBorder} shadow-xs`}
-            role="tablist"
-            aria-label="切面展示模式"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={revealView === 'exact'}
-              onClick={() => setRevealView('exact')}
-              className={`px-2 py-1 rounded-full text-[10px] font-bold transition-colors whitespace-nowrap ${
-                revealView === 'exact' ? activePill : 'text-[#937684]'
-              }`}
-            >
-              精确切面
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={revealView === 'photo'}
-              onClick={() => setRevealView('photo')}
-              className={`px-2 py-1 rounded-full text-[10px] font-bold transition-colors whitespace-nowrap ${
-                revealView === 'photo' ? activePill : 'text-[#937684]'
-              }`}
-            >
-              相近实拍
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Unclipped ceremonial Angel Rose Knife soaring over the lace plate */}

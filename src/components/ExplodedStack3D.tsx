@@ -393,7 +393,7 @@ export function ExplodedStack3D({
       </g>
 
       {/* ====== CRISP INFOGRAPHIC CALLOUT LEADERS WITH TINY WHITE BACKPLATE ====== */}
-      <g className="pointer-events-none">
+      <g className="pointer-events-none core-hint">
         <line x1="74" y1="62" x2="116" y2="62" stroke={lineColor} strokeWidth="1.2" />
         <circle cx="116" cy="62" r="2.2" fill={lineColor} />
         <rect x="6" y="45" width="70" height="32" rx="8" fill="rgba(255,255,255,0.82)" />

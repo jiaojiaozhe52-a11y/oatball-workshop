@@ -11,12 +11,10 @@ import {
 } from './types';
 import { DEFAULT_SELECTION_BY_MODE } from './data/ingredients';
 import { calculateBallMacros } from './utils/nutrition';
-import {
-  loadFridgeBalls,
-  loadTastingLogs,
-  saveFridgeBalls,
-  saveTastingLogs,
-} from './utils/storage';
+import {book, canStore, persist, received} from './utils/storage'
+import {decode} from './utils/relay'
+import {activeTheme} from './data/campaign'
+import {CURATED_RECIPES} from './data/recipes'
 import { MakeView } from './components/MakeView';
 import { FridgeView } from './components/FridgeView';
 import { MenuView } from './components/MenuView';
@@ -29,29 +27,41 @@ const NAV_ITEMS: { key: MainView; label: string; icon: typeof Cookie }[] = [
 
 export default function App() {
   const [view, setView] = useState<MainView>('make');
-  const [mode, setMode] = useState<FlavorMode>('sweet');
+  const [mode, setMode] = useState<FlavorMode>(decode(received)?.mode||'sweet');
   const [selection, setSelection] = useState<BallSelection>(
-    DEFAULT_SELECTION_BY_MODE.sweet
+    decode(received)?.selection||DEFAULT_SELECTION_BY_MODE.sweet
   );
-  const [size, setSize] = useState<BallSize>(40);
+  const [size, setSize] = useState<BallSize>(decode(received)?.size||40);
   const [count, setCount] = useState<number>(2);
 
   const [fridgeBalls, setFridgeBalls] = useState<ChilledBall[]>(() =>
-    loadFridgeBalls()
+    book.balls
   );
   const [tastingLogs, setTastingLogs] = useState<TastingLog[]>(() =>
-    loadTastingLogs()
+    book.logs
   );
   const [toast, setToast] = useState<string | null>(null);
 
-  useEffect(() => {
-    saveFridgeBalls(fridgeBalls);
-  }, [fridgeBalls]);
-
-  useEffect(() => {
-    saveTastingLogs(tastingLogs);
-  }, [tastingLogs]);
-
+  const [storageError,setStorageError]=useState(!canStore)
+  const [codeBox,setCodeBox]=useState(false), [code,setCode]=useState('')
+  const [round,setRound]=useState(0)
+  const [base,setBase]=useState(received)
+  const theme=activeTheme()
+  const [joined,setJoined]=useState('')
+  const enter=(id:string)=>{
+    const item=decode(id)
+    if(!item)return
+    setMode(item.mode);setSize(item.size);setSelection(item.selection)
+    setBase(id);setJoined('');setRound(r=>r+1);setView('make');setCodeBox(false);setCode('')
+    window.scrollTo(0,0)
+  }
+  useEffect(()=>{
+    if(fridgeBalls===book.balls&&tastingLogs===book.logs)return
+    let current=true
+    persist({balls:fridgeBalls,logs:tastingLogs}).then(ok=>{if(current)setStorageError(!ok)})
+    return ()=>{current=false}
+  },[fridgeBalls,tastingLogs])
+  useEffect(()=>{window.scrollTo(0,0)},[view])
   const notify = useCallback((msg: string) => {
     setToast(msg);
   }, []);
@@ -64,12 +74,12 @@ export default function App() {
 
   const handleModeChange = (nextMode: FlavorMode) => {
     if (nextMode === mode) return;
-    setMode(nextMode);
+    setMode(nextMode);setBase('');setJoined('');
     setSelection(DEFAULT_SELECTION_BY_MODE[nextMode]);
   };
 
   const handleApplyPreset = (recipe: CuratedRecipe) => {
-    setMode(recipe.mode);
+    setBase('');setJoined('');setMode(recipe.mode);
     setSelection({ ...recipe.selection });
     setSize(recipe.recommendedOatGrams);
     setView('make');
@@ -80,12 +90,10 @@ export default function App() {
     name,
     chillHours,
     moodNote,
-    image,
   }: {
     name: string;
     chillHours: number;
     moodNote: string;
-    image: string;
   }) => {
     const now = Date.now();
     const newBatch: ChilledBall = {
@@ -100,11 +108,10 @@ export default function App() {
       readyAt: now + chillHours * 3600 * 1000,
       chillHours,
       moodNote,
-      image,
     };
     setFridgeBalls((prev) => [newBatch, ...prev]);
     setView('fridge');
-    notify(`「${name}」已存入冰箱`);
+    notify("已放入冰箱");
   };
 
   const handleFastForward = (id: string) => {
@@ -120,7 +127,7 @@ export default function App() {
           : b
       )
     );
-    notify('已定型好，点开看看实物');
+    notify('已跳过模拟计时');
   };
 
   const handleRemoveBall = (id: string) => {
@@ -140,7 +147,6 @@ export default function App() {
       protein: macros.protein,
       rating,
       note,
-      image: ball.image,
       enjoyedAt: Date.now(),
     };
     setTastingLogs((prev) => [entry, ...prev]);
@@ -151,7 +157,7 @@ export default function App() {
         )
         .filter((b) => b.remainingCount > 0)
     );
-    notify(`已记入日记 · +${macros.protein}g 蛋白`);
+    notify("已记录本次评分");
   };
 
   const totalBallsInFridge = fridgeBalls.reduce((s, b) => s + b.remainingCount, 0);
@@ -168,7 +174,7 @@ export default function App() {
           isSweet ? 'border-[#F5C5D9]' : 'border-[#AEE2DF]'
         }`}
       >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setView('make')}
@@ -190,6 +196,7 @@ export default function App() {
             </span>
           </button>
 
+          <button className="code-button" onClick={()=>setCodeBox(true)}>输配方码</button>
           <nav className="hidden md:flex items-center gap-7 text-sm font-bold" aria-label="主导航">
             {NAV_ITEMS.map((item) => {
               const active = view === item.key;
@@ -225,8 +232,10 @@ export default function App() {
       </header>
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-24 md:pb-12">
+        {storageError && view==='fridge' && <p className="warning">本机未确认保存，请先截图。退出可能丢失本次改动。</p>}
         {view === 'make' && (
-          <MakeView
+          <MakeView key={round} base={base} onResetBase={()=>setBase('')}
+            activity={joined===theme?.id?theme:null}
             mode={mode}
             onModeChange={handleModeChange}
             selection={selection}
@@ -249,15 +258,22 @@ export default function App() {
             onFastForward={handleFastForward}
             onRemoveBall={handleRemoveBall}
             onEnjoyBall={handleEnjoyBall}
+            onReplay={enter}
+            onDeleteLog={id=>setTastingLogs(prev=>prev.filter(x=>x.id!==id))}
             onGoToMake={() => setView('make')}
           />
         )}
 
-        {view === 'menu' && <MenuView mode={mode} onPickRecipe={handleApplyPreset} />}
+        {view === 'menu' && <>
+        {theme && <button className="event" onClick={()=>{
+          const r=CURATED_RECIPES.find(a=>a.id===theme.recipeId)
+          if(r){handleApplyPreset(r);setJoined(theme.id)}
+        }}>广告 · {theme.partner} 联合企划<br/>{theme.title} →</button>}
+        <MenuView mode={mode} onPickRecipe={handleApplyPreset} /></>}
       </main>
 
       <footer className="hidden md:block py-6 text-center text-xs text-[#937684]">
-        燕麦球工坊 · 三层实拍燕麦球配比与冷藏日记
+        燕麦球工坊 · 三层搭配模拟 · 效果图为 AI 生成或合成
       </footer>
 
       <nav
@@ -294,10 +310,17 @@ export default function App() {
         })}
       </nav>
 
+      {codeBox && <div role="dialog" aria-modal="true" className="veil"><div className="paper">
+        <div className="bar"><strong>接一颗燕麦球</strong><button onClick={()=>{setCodeBox(false);setCode('')}}>关闭</button></div>
+        <p>输入卡片上的四位数字，就能还原三层搭配和单颗燕麦量。</p>
+        <input aria-label="四位配方码" autoFocus inputMode="numeric" maxLength={4} placeholder="试试 1213" value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,''))}/>
+        {code.length===4&&!decode(code)&&<p>没找到这一颗，请核对卡片上的数字。</p>}
+        <button className="act" disabled={!decode(code)} onClick={()=>enter(code)}>还原配方</button>
+      </div></div>}
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-18 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-white text-xs font-bold shadow-lg whitespace-nowrap animate-salon-in ${
+          className={`fixed bottom-18 md:bottom-6 left-1/2 -translate-x-1/2 z-[110] px-4 py-2.5 rounded-full text-white text-xs font-bold shadow-lg whitespace-nowrap animate-salon-in ${
             isSweet ? 'bg-[#723652]' : 'bg-[#2D6E6B]'
           }`}
         >
