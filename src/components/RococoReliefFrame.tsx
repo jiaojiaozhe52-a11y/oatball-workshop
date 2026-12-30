@@ -1,9 +1,9 @@
 import { FlavorMode } from '../types';
 
 const ASSETS = {
-  roseCorner: './pantry/rose_corner_tl.png',
-  roseCrestTop: './pantry/rose_crest_top.png',
-  roseGarlandWide: './pantry/rose_garland_wide.png',
+  roseCorner: '/assets/rococo/rose_corner_tl.png',
+  roseCrestTop: '/assets/rococo/rose_crest_top.png',
+  roseGarlandWide: '/assets/rococo/rose_garland_wide.png',
 } as const;
 
 function getPalette(mode: FlavorMode) {

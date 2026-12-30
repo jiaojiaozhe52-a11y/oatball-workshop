@@ -1,7 +1,3 @@
-import {Card,encouragement} from './Card'
-import {encode,decode} from '../utils/relay'
-import {Campaign} from '../data/campaign'
-import {canStore} from '../utils/storage'
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
@@ -9,6 +5,7 @@ import {
   ChevronRight,
   ClipboardList,
   Copy,
+  RotateCcw,
   Scissors,
   Shuffle,
   Snowflake,
@@ -36,13 +33,12 @@ import {
 } from '../utils/nutrition';
 import { ExplodedStack3D } from './ExplodedStack3D';
 import { MiniIngredientArt } from './FlatIllustratedBall';
-import { PastelStar } from './PearlDecor';
+import { PastelStar } from './PixelSwirlDecor';
 import { PlatePhase, PlateStage, StageViewMode } from './PlateStage';
-import { PearlGarland } from './PearlDecor';
+import { PearlGarland } from './RibbonBow';
 import { CameoPhoto, SalonCard } from './SalonFrame';
 
 interface MakeViewProps {
-  base:string;onResetBase:()=>void;activity:Campaign|null;
   mode: FlavorMode;
   onModeChange: (mode: FlavorMode) => void;
   selection: BallSelection;
@@ -56,16 +52,15 @@ interface MakeViewProps {
     name: string;
     chillHours: number;
     moodNote: string;
+    image: string;
   }) => void;
   onNotify: (msg: string) => void;
 }
 
 const OAT_GRAM_SIZES: BallSize[] = [35, 40, 50];
-let lastFace=0
 const CHILL_CHOICES = [6, 8, 12];
 
 export function MakeView({
-  base,onResetBase,activity,
   mode,
   onModeChange,
   selection,
@@ -79,22 +74,6 @@ export function MakeView({
   onNotify,
 }: MakeViewProps) {
   const [activeLayer, setActiveLayer] = useState<LayerKey>('outer');
-  const [uiFace,setUiFace]=useState(()=>lastFace)
-  const [card,setCard]=useState(false)
-  const [cheer,setCheer]=useState(false)
-  function support(){encouragement.shown=true;setCheer(true);setCard(true)}
-  const [picker,setPicker]=useState(false)
-  const [localBase,setLocalBase]=useState('')
-  const source=localBase||base
-  const current=encode(mode,selection,size)
-  const origin=decode(source)
-  const swaps=origin?LAYER_META.filter(x=>origin.selection[x.key]!==selection[x.key]).length:0
-  const parent=origin&&origin.mode===mode&&origin.size===size&&swaps===1?source:''
-  function pick(k:LayerKey){
-    if(isAnimating)return
-    setActiveLayer(k);setPicker(true)
-  }
-  function clearRelay(){setLocalBase('');onResetBase()}
   const [phase, setPhase] = useState<PlatePhase>('flat');
   const [stageMode, setStageMode] = useState<StageViewMode>('3d');
   const [layerVersions, setLayerVersions] = useState<Record<LayerKey, number>>({
@@ -102,7 +81,7 @@ export function MakeView({
     middle: 0,
     core: 0,
   });
-  const [statusHint, setStatusHint] = useState('点食材换一层，切开看里面');
+  const [statusHint, setStatusHint] = useState('3D分层已展开，可切换平面盘');
   const [showPrepModal, setShowPrepModal] = useState(false);
   const [showChillModal, setShowChillModal] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -156,7 +135,7 @@ export function MakeView({
     () => matchCutPhoto(selection, mode),
     [selection, mode]
   );
-
+  const realPhoto = photoMatch.image;
 
   const layerOptions = useMemo(
     () => getIngredientsByLayer(activeLayer, mode),
@@ -170,18 +149,6 @@ export function MakeView({
   const isAnimating =
     phase === 'gathering' || phase === 'wrapping' || phase === 'slicing';
 
-  useEffect(()=>{
-    if(phase!=='revealed'||encouragement.shown)return
-    encouragement.recipes.add([selection.outer,selection.middle,selection.core].join('/'))
-    if(encouragement.recipes.size<2||card||picker||showPrepModal||showChillModal)return
-    // Show only while the result is undisturbed. Never interrupt another action.
-    const timer=window.setTimeout(()=>{
-      if(!encouragement.shown&&!document.hidden&&!document.querySelector('[role=dialog]')&&window.scrollY<48)support()
-    },2600)
-    const stop=()=>window.clearTimeout(timer)
-    window.addEventListener('pointerdown',stop,{once:true});window.addEventListener('keydown',stop,{once:true})
-    return ()=>{stop();window.removeEventListener('pointerdown',stop);window.removeEventListener('keydown',stop)}
-  },[phase,current])
   const resetToFlat = (hint?: string) => {
     clearTimers();
     setPhase('flat');
@@ -189,20 +156,17 @@ export function MakeView({
   };
 
   const handleSelectIngredient = (layer: LayerKey, id: string) => {
-    setPicker(false)
     const item = INGREDIENT_MAP[id];
-    if(phase==='revealed')setLocalBase(current)
-    window.scrollTo(0,0)
     onSelectionChange({ ...selection, [layer]: id });
     setLayerVersions((prev) => ({ ...prev, [layer]: prev[layer] + 1 }));
     resetToFlat(`已换上「${item?.shortName}」`);
   };
 
   const handleCarouselStep = (delta: number) => {
-    const base = matchedPresetIndex >= 0 ? matchedPresetIndex : (mode==="sweet"?0:6) - (delta>0?1:0);
+    const base = matchedPresetIndex >= 0 ? matchedPresetIndex : 0;
     const nextIdx = (base + delta + CURATED_RECIPES.length) % CURATED_RECIPES.length;
     const target = CURATED_RECIPES[nextIdx];
-    clearRelay();onApplyPreset(target);
+    onApplyPreset(target);
     setLayerVersions((prev) => ({
       outer: prev.outer + 1,
       middle: prev.middle + 1,
@@ -213,7 +177,7 @@ export function MakeView({
 
   const handleModeSwitch = (nextMode: FlavorMode) => {
     if (nextMode === mode) return;
-    clearRelay();onModeChange(nextMode);window.scrollTo(0,0)
+    onModeChange(nextMode);
     setLayerVersions((prev) => ({
       outer: prev.outer + 1,
       middle: prev.middle + 1,
@@ -229,7 +193,7 @@ export function MakeView({
       const pool = list.length > 1 ? list.filter((i) => i.id !== selection[k]) : list;
       next[k] = pool[Math.floor(Math.random() * pool.length)].id;
     });
-    clearRelay();onSelectionChange(next);window.scrollTo(0,0)
+    onSelectionChange(next);
     setLayerVersions((prev) => ({
       outer: prev.outer + 1,
       middle: prev.middle + 1,
@@ -243,10 +207,7 @@ export function MakeView({
     if (isAnimating) return;
     clearTimers();
 
-    window.scrollTo(0,0);setPhase('gathering');
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setPhase('revealed');setStatusHint('切开效果图');return
-    }
+    setPhase('gathering');
     setStatusHint('收拢成球中…');
 
     const t1 = window.setTimeout(() => {
@@ -261,18 +222,23 @@ export function MakeView({
 
     const t3 = window.setTimeout(() => {
       setPhase('revealed');
-      setStatusHint('切开效果图');
+      setStatusHint(photoMatch.isExact ? '同款实拍切面' : '精确配色切面（可切相近实拍）');
     }, 2280);
 
     timersRef.current = [t1, t2, t3];
   };
 
   const handleCopyChecklist = async () => {
-    if(!__MINI__){
-      try{await navigator.clipboard.writeText(formatShoppingChecklist(displayName,selection,size,count));onNotify('已复制清单');return}catch{}
+    const text = formatShoppingChecklist(displayName, selection, size, count);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      onNotify('清单已复制');
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      onNotify('复制失败，请手动选中');
     }
-    setCopied(!copied)
-  }
+  };
 
   const openChillModal = () => {
     setBatchName(displayName);
@@ -286,16 +252,17 @@ export function MakeView({
       name: batchName.trim() || displayName,
       chillHours,
       moodNote: moodNote.trim(),
+      image: realPhoto,
     });
     setShowChillModal(false);
   };
 
   return (
-    <div data-face={uiFace} className="maker grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch animate-salon-in">
       <SalonCard
         tone={mode}
         className="lg:col-span-6"
-        innerClassName="inside p-7 sm:p-10 flex flex-col justify-between gap-4"
+        innerClassName="p-7 sm:p-10 flex flex-col justify-between gap-4"
       >
         <div className="space-y-3.5">
           <div className="flex items-center justify-between gap-2">
@@ -315,7 +282,7 @@ export function MakeView({
               >
                 {displayName}
               </h1>
-              <p className="text-xs text-[#937684] truncate mt-0.5">{phase==='flat'&&source?(parent?'接力 '+source+' · 换好了一层':swaps>1||size!==origin?.size?'自由搭配 · 已修改原方':'接力 '+source+' · 只换一层试试') : statusHint}</p>
+              <p className="text-xs text-[#937684] truncate mt-0.5">{statusHint}</p>
             </div>
 
             <button
@@ -328,36 +295,84 @@ export function MakeView({
             </button>
           </div>
 
-          {activity&&<p className="text-center text-xs">广告 · {activity.partner} 联合企划</p>}
           <PlateStage
             phase={phase}
             stageMode={stageMode}
             onStageModeChange={(next) => {
               setStageMode(next);
-              setStatusHint(next === '3d' ? '点食材换一层，切开看里面' : '三层已摊在盘上');
+              setStatusHint(next === '3d' ? '3D分层已展开，可切换平面盘' : '三层已摊在盘上');
             }}
             mode={mode}
             oatGrams={size}
             outerItem={outerItem}
             middleItem={middleItem}
             coreItem={coreItem}
-
+            photoMatch={photoMatch}
             displayName={displayName}
             layerVersions={layerVersions}
             activeLayer={activeLayer}
-            onTapLayer={pick}
+            onTapLayer={(layer) => {
+              setActiveLayer(layer);
+              if (phase === 'revealed') {
+                resetToFlat(stageMode === '3d' ? '3D分层已展开' : '已重新摊平在盘上');
+              }
+            }}
           />
 
-          <div className="chips">
-            {LAYER_META.map(layer=><button key={layer.key} disabled={isAnimating} onClick={()=>pick(layer.key)}>
-              <small>{layer.label} ﹀</small>{INGREDIENT_MAP[selection[layer.key]].shortName}
-            </button>)}
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-xs text-[#4F3D47]">
+            {LAYER_META.map((layer) => {
+              const item = INGREDIENT_MAP[selection[layer.key]];
+              const isHighlighted = activeLayer === layer.key && phase === 'flat';
+              return (
+                <button
+                  key={`${layer.key}-${layerVersions[layer.key]}`}
+                  type="button"
+                  onClick={() => {
+                    setActiveLayer(layer.key);
+                    if (phase === 'revealed') resetToFlat();
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-colors ${
+                    isHighlighted
+                      ? `${softBg} ${accentText} border ${softBorder}`
+                      : 'hover:bg-white/90 border border-transparent'
+                  }`}
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full border border-black/10 shrink-0"
+                    style={{ backgroundColor: item?.color }}
+                    aria-hidden="true"
+                  />
+                  <span className="font-semibold">{item?.shortName}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
-        {phase==='revealed'&&<div className="quick">
-          <div className="bar"><button onClick={()=>(setCopied(false),setShowPrepModal(true))}>单颗约 {macros.kcal} kcal · 看用量</button><b>配方码 {current}</b></div>
-          <p>{parent?'接力自 '+parent+' · ':''}{photoMatch.isExact?'AI 生成':'AI 素材合成'} · 用量与营养仅供参考</p>
-        </div>}
+
+        {phase === 'revealed' && (
+          <div className={`rounded-2xl ${softBg} border ${softBorder} px-4 py-3 space-y-1.5 text-xs sm:text-[13px] animate-salon-in`}>
+            <div className="flex items-baseline">
+              <span className="text-[#937684]">干燕麦 + 开水</span>
+              <span className={leaderClass} aria-hidden="true" />
+              <span className="font-bold tabular-nums text-[#4F3D47]">
+                约 {size}g + {waterMl}ml
+              </span>
+            </div>
+            <div className="flex items-baseline">
+              <span className="text-[#937684]">热量 / 蛋白质</span>
+              <span className={leaderClass} aria-hidden="true" />
+              <span className="font-bold tabular-nums text-[#4F3D47]">
+                约 {macros.kcal} kcal · {macros.protein}g
+              </span>
+            </div>
+            <p className="text-[11px] text-[#937684] leading-snug pt-1">
+              {photoMatch.isExact
+                ? '※ 克重与热量为均值粗略估算，切面为同款口味实拍参考图，实际请以包装标注与称重为准。'
+                : `※ 该混搭暂未单独拍实拍图，已为你展示精确配色切面；右上角「相近实拍」对应 ${photoMatch.label}（${photoMatch.mismatchedLayers.join('、')}略有不同）。`}
+            </p>
+          </div>
+        )}
+
         {/* EXACTLY TWO CLEAN ACTION BUTTONS */}
         <div className="space-y-1.5 pt-1">
           <div className="grid grid-cols-2 gap-3">
@@ -365,26 +380,26 @@ export function MakeView({
               <>
                 <button
                   type="button"
-                  onClick={openChillModal}
+                  onClick={() => resetToFlat('已摊回盘上')}
                   className={`h-12 px-4 rounded-full bg-white ${isSweet ? 'hover:bg-[#FFF3F8]' : 'hover:bg-[#EEF9F8]'} border-2 ${softBorder} ${accentText} text-sm font-bold flex items-center justify-center gap-1.5 transition-colors`}
                 >
-                  <Snowflake className="w-4 h-4" />
-                  存入冰箱
+                  <RotateCcw className="w-4 h-4" />
+                  重新摊平
                 </button>
                 <button
                   type="button"
-                  onClick={()=>setCard(true)}
+                  onClick={openChillModal}
                   className={`h-12 px-4 rounded-full ${primaryBtn} text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98]`}
                 >
-                  <Copy className="w-4 h-4" />
-                  选盘晒图
+                  <Snowflake className="w-4 h-4" />
+                  存入冰箱
                 </button>
               </>
             ) : (
               <>
                 <button
                   type="button"
-                  onClick={() => (setCopied(false),setShowPrepModal(true))}
+                  onClick={() => setShowPrepModal(true)}
                   className={`h-12 px-4 rounded-full bg-white ${isSweet ? 'hover:bg-[#FFF3F8]' : 'hover:bg-[#EEF9F8]'} border-2 ${softBorder} ${accentText} text-sm font-bold flex items-center justify-center gap-1.5 transition-colors`}
                 >
                   <ClipboardList className="w-4 h-4" />
@@ -398,13 +413,20 @@ export function MakeView({
                 >
                   <Scissors className="w-4 h-4 shrink-0" />
                   <span>{isAnimating ? '切开中…' : '立即切开'}</span>
-                  
+                  {!isAnimating && (
+                    <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-white/25 text-[10px] font-bold leading-none whitespace-nowrap">
+                      写实版
+                    </span>
+                  )}
                 </button>
               </>
             )}
           </div>
-          {phase==='revealed'?<div className="extra-row"><button className="again" onClick={()=>{setLocalBase(current);resetToFlat('再换一层试试');pick('core')}}>换一层再切一次 ↻</button><button className="author-link" onClick={support}>♡ 给作者打气</button></div>:
-           <p className="text-center text-[11px] text-[#896778]">切开看看，再挑个喜欢的盘子</p>}
+          {phase !== 'revealed' && (
+            <p className="text-right text-[11px] text-[#937684] pr-1">
+              点击立即切开，自动包膜并看真实切面
+            </p>
+          )}
         </div>
       </SalonCard>
 
@@ -412,7 +434,7 @@ export function MakeView({
       <SalonCard
         tone={mode}
         className="lg:col-span-6"
-        innerClassName="inside p-7 sm:p-10 flex flex-col justify-between gap-4"
+        innerClassName="p-7 sm:p-10 flex flex-col justify-between gap-4"
       >
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
@@ -485,7 +507,7 @@ export function MakeView({
                     key={layer.key}
                     type="button"
                     onClick={() => setActiveLayer(layer.key)}
-                    className={`ingredient-tab text-left px-3 py-2.5 rounded-2xl border-2 transition-all ${
+                    className={`text-left px-3 py-2.5 rounded-2xl border-2 transition-all ${
                       isActive
                         ? activeTabBg
                         : `bg-white/90 ${softBorder} hover:bg-white`
@@ -494,7 +516,7 @@ export function MakeView({
                     <div className="text-[11px] font-semibold text-[#937684] tabular-nums">
                       {layer.step} {layer.label}
                     </div>
-                    <div className="tab-choice mt-0.5 text-sm font-bold text-[#4F3D47] truncate">
+                    <div className="mt-0.5 text-sm font-bold text-[#4F3D47] truncate">
                       {chosen?.shortName}
                     </div>
                   </button>
@@ -588,19 +610,9 @@ export function MakeView({
               </button>
             </div>
           </div>
-          <div className="ui-faces" role="group" aria-label="食材字体">
-            <small>食材字体</small>
-            {['简黑','清宋','圆体','手写'].map((title,i)=><button key={title} type="button" aria-pressed={uiFace===i} style={{fontFamily:['inherit','Print','Round','Ink'][i]}} onClick={()=>{lastFace=i;setUiFace(i)}}>{title}</button>)}
-          </div>
         </div>
       </SalonCard>
 
-      {card&&<Card name={displayName} parent={parent} mode={mode} selection={selection} size={size} encourage={cheer} close={()=>{setCard(false);setCheer(false)}}/>}
-      {picker&&<div className="veil" role="dialog" aria-modal="true" aria-label="换一层"><div className="paper">
-        <div className="bar"><strong>换一层，另外两层不动</strong><button onClick={()=>setPicker(false)}>关闭</button></div>
-        <div className="chips">{LAYER_META.map(l=><button key={l.key} aria-pressed={activeLayer===l.key} onClick={()=>setActiveLayer(l.key)}>{l.label}</button>)}</div>
-        <div className="choices">{layerOptions.map(item=><button key={item.id} aria-pressed={item.id===selection[activeLayer]} onClick={()=>handleSelectIngredient(activeLayer,item.id)}><MiniIngredientArt item={item}/>{item.shortName}</button>)}</div>
-      </div></div>}
       {/* Ingredient Prep Modal */}
       {showPrepModal && (
         <div
@@ -616,10 +628,10 @@ export function MakeView({
                   className={`text-xl font-bold ${accentText}`}
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
-                  食材清单
+                  制作食材清单
                 </h3>
                 <p className="text-xs text-[#937684] mt-0.5">
-                  {displayName} · 燕麦 {size}g × {count} 颗（共约 {macros.kcal * count} kcal）</p><p className="text-xs text-[#937684] mt-1">每颗约 {macros.kcal} kcal · 蛋白约 {macros.protein}g · 水约 {waterMl}ml
+                  {displayName} · 燕麦 {size}g × {count} 颗（约 {macros.kcal * count} kcal）
                 </p>
               </div>
               <button
@@ -655,11 +667,11 @@ export function MakeView({
                     {row.layerLabel} · {row.ingredient.name}
                   </span>
                   <span className={leaderClass} aria-hidden="true" />
-                  <span className="font-bold text-right tabular-nums shrink-0">共约 {row.totalGrams}g{count>1&&<small className="block text-[#79586a]">每颗约 {row.gramsPerBall}g</small>}</span>
+                  <span className="font-bold tabular-nums shrink-0">约 {row.totalGrams}g</span>
                 </div>
               ))}
               <div className={`flex items-baseline text-sm pt-2 border-t ${softBorder}`}>
-                <span className={`font-semibold ${accentText}`}>参考开水量（按包装调整）</span>
+                <span className={`font-semibold ${accentText}`}>冲泡开水（焖 5 分钟）</span>
                 <span className={leaderClass} aria-hidden="true" />
                 <span className={`font-bold tabular-nums shrink-0 ${accentText}`}>
                   约 {waterMl * count}ml
@@ -668,7 +680,7 @@ export function MakeView({
             </div>
 
             <p className="text-[11px] text-[#937684] leading-relaxed bg-[#FAF7F9] rounded-xl px-3 py-2 border border-[#EEE2E8]">
-              混合燕麦皮仅按干燕麦量估算，调味料未单列。※ 注：克数与热量按常见食材均值粗略估算，仅作搭配参考，实际请以包装营养表与电子秤为准。
+              ※ 说明：以上克重与热量按常见食材均值粗略估算，仅作搭配参考，实际营养请以包装标注与电子秤为准，不构成饮食或医疗建议。
             </p>
 
             <button
@@ -677,8 +689,8 @@ export function MakeView({
               className={`w-full h-12 rounded-full ${primaryBtn} text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors`}
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              {copied?'收起文字清单':__MINI__?'查看文字清单 · 可截图':'复制食材清单'}
-            </button>{copied&&<pre className="text-xs whitespace-pre-wrap">{formatShoppingChecklist(displayName,selection,size,count)}</pre>}
+              {copied ? '已复制清单' : '一键复制食材清单'}
+            </button>
           </div>
         </div>
       )}
@@ -689,7 +701,7 @@ export function MakeView({
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#5A3F4C]/35 backdrop-blur-[2px] p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="存入虚拟冰箱"
+          aria-label="存入冰箱冷藏"
         >
           <div className={`w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] border-2 ${softBorder} p-6 space-y-5 shadow-[0_20px_50px_rgba(120,76,98,0.22)] animate-salon-in`}>
             <div className="flex items-center justify-between gap-4">
@@ -705,7 +717,7 @@ export function MakeView({
                     className={`text-lg font-bold ${accentText}`}
                     style={{ fontFamily: 'var(--font-display)' }}
                   >
-                    存入虚拟冰箱
+                    存入冰箱冷藏
                   </h3>
                   <p className="text-xs text-[#937684]">
                     {count} 颗 · 燕麦 {size}g/颗
@@ -738,7 +750,7 @@ export function MakeView({
               </div>
 
               <div>
-                <div className="text-xs font-bold text-[#937684] mb-1.5">模拟时长 · 仅供体验，不判断食物是否可食用</div>
+                <div className="text-xs font-bold text-[#937684] mb-1.5">冷藏时长</div>
                 <div className="grid grid-cols-3 gap-2">
                   {CHILL_CHOICES.map((h) => (
                     <button
@@ -778,7 +790,7 @@ export function MakeView({
               onClick={confirmChill}
               className={`w-full h-12 rounded-full ${primaryBtn} text-white text-sm font-bold transition-colors`}
             >
-              {canStore?'确认存入冰箱':'仅本次体验，退出不保存'}
+              确认存入冰箱
             </button>
           </div>
         </div>

@@ -1,0 +1,12 @@
+=== ShareSalon (Great Vibes 400) ===
+Atelier d’Avoine
+
+=== ShareSerif (Cormorant Garamond 600 Italic) ===
+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ·°’'-.,:/&+()
+
+=== SharePrint (Noto Serif SC 600) ===
+ /0123456789AI·三中今低作克力南原可味咸噎土坊块士外夹奶层工巧干心意成手抹方日明松段治泥流海溏火燕球瓜生番皮码示糯肉脂脆腿芋芝苔茄茶莓蓝蕉蛋记豆辣配酥酪酱酸馅香麦麻黄黑
+
+=== ShareSans (Noto Sans SC 400..600) ===
+ /0123456789AI·中外夹层心意成方生皮码示配
+

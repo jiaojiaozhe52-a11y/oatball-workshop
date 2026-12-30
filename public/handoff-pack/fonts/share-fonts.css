@@ -1,0 +1,26 @@
+/* 添加到主工程注册离线字体的 CSS 文件中（例如 src/index.css 或原 @font-face 所在文件） */
+/* 注意：原工程中 Salon 已有 ./pantry/Salon.woff2，可继续复用，无需重复注册 ShareSalon */
+
+@font-face {
+  font-family: 'ShareSerif';
+  src: url('./pantry/ShareSerif.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SharePrint';
+  src: url('./pantry/SharePrint.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ShareSans';
+  src: url('./pantry/ShareSans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}

@@ -190,7 +190,7 @@ export const INGREDIENTS: Ingredient[] = [
     shortName: '南瓜泥',
     layer: 'middle',
     mode: 'sweet',
-    note: '天然微甜，绵密软糯',
+    note: '天然微甜，低卡好吸收',
     macros: { kcal: 72, protein: 1.8, carbs: 16.2, fat: 0.2, fiber: 2.3 },
     color: '#E59F3D',
     secondaryColor: '#B8761F',
@@ -269,7 +269,7 @@ export const INGREDIENTS: Ingredient[] = [
   {
     id: 'core_chocolate',
     name: '流心黑巧克力',
-    shortName: '流心黑巧',
+    shortName: '流心巧克力',
     layer: 'core',
     mode: 'sweet',
     note: '切开微微流心，配抹茶/可可超治愈',
@@ -321,7 +321,7 @@ export const INGREDIENTS: Ingredient[] = [
   },
   {
     id: 'core_soft_egg',
-    name: '溏心蛋',
+    name: '整颗溏心蛋',
     shortName: '溏心蛋',
     layer: 'core',
     mode: 'savory',
@@ -334,7 +334,7 @@ export const INGREDIENTS: Ingredient[] = [
   },
   {
     id: 'core_salted_yolk_cheese',
-    name: '咸蛋黄 + 芝士片',
+    name: '咸蛋黄 + 半片芝士',
     shortName: '蛋黄芝士',
     layer: 'core',
     mode: 'savory',

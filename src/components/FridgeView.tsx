@@ -1,20 +1,14 @@
-import {encode} from '../utils/relay'
-import {Cut} from './Cut'
-function Visual({item,big=false}:{item:ChilledBall|TastingLog;big?:boolean}){
- return <CameoFrame size={big?'lg':'sm'} tone={item.mode}><Cut s={item.selection} mode={item.mode} name={item.name}/></CameoFrame>
-}
 import { useEffect, useRef, useState } from 'react';
 import { FastForward, Plus, Scissors, Star, Trash2, X } from 'lucide-react';
 import { ChilledBall, FlavorMode, TastingLog } from '../types';
 import { INGREDIENT_MAP } from '../data/ingredients';
 import { REAL_PHOTOS } from '../data/recipes';
 import { calculateBallMacros, formatCountdown } from '../utils/nutrition';
-import { PastelStar } from './PearlDecor';
+import { PastelStar } from './PixelSwirlDecor';
 import { RococoCardFrame } from './RococoReliefFrame';
 import { CameoFrame, CameoPhoto } from './SalonFrame';
 
 interface FridgeViewProps {
-  onReplay:(id:string)=>void;onDeleteLog:(id:string)=>void;
   mode: FlavorMode;
   balls: ChilledBall[];
   logs: TastingLog[];
@@ -25,7 +19,6 @@ interface FridgeViewProps {
 }
 
 export function FridgeView({
-  onReplay,onDeleteLog,
   mode,
   balls,
   logs,
@@ -62,6 +55,10 @@ export function FridgeView({
   const primaryBtn = isSweet ? 'btn-pastel-pink' : 'btn-pastel-mint';
 
   const totalCount = balls.reduce((s, b) => s + b.remainingCount, 0);
+  const readyCount = balls
+    .filter((b) => b.readyAt <= now)
+    .reduce((s, b) => s + b.remainingCount, 0);
+
   const openModal = (ball: ChilledBall) => {
     if (sliceTimerRef.current !== null) {
       window.clearTimeout(sliceTimerRef.current);
@@ -69,7 +66,7 @@ export function FridgeView({
     setOpeningBall(ball);
     setRevealed(false);
     setIsSlicing(true);
-    setRating(0);
+    setRating(5);
     setNote('');
     sliceTimerRef.current = window.setTimeout(() => {
       setIsSlicing(false);
@@ -88,7 +85,7 @@ export function FridgeView({
   const innerRadius = 'rounded-[26px]';
 
   return (
-    <div className="ice relative max-w-4xl mx-auto">
+    <div className="relative max-w-4xl mx-auto animate-salon-in">
       {/* Cute Retro Mini-Fridge Cabinet Shell */}
       <div
         className={`relative ${outerRadius} border-[3px] ${
@@ -99,13 +96,13 @@ export function FridgeView({
         <div className={`relative ${innerRadius} overflow-hidden border border-[#E5F1F6] bg-gradient-to-b from-[#F8FDFF] via-white to-[#F5FBFD]`}>
           <RococoCardFrame mode={mode} />
           {/* TOP FREEZER / DOOR HEADER STRIP */}
-          <div className={`relative z-0 px-7 sm:px-11 pt-10 pb-4 border-b-2 ${fridgeTrim} flex items-center justify-between gap-4`}>
-            <div className="flex items-center gap-3.5 min-w-0 mx-auto sm:mx-0 text-center sm:text-left">
+          <div className={`relative z-20 px-7 sm:px-11 pt-7 pb-5 border-b-2 ${fridgeTrim} flex items-center justify-between gap-4`}>
+            <div className="flex items-center gap-3.5 min-w-0">
               {/* Cute Rounded Fridge Magnet Stars */}
               <div className="hidden sm:flex flex-col items-center gap-1 pr-2 border-r border-white/70">
                 <PastelStar color={isSweet ? '#FFFFFF' : '#F4A9C7'} size={15} />
                 <span className="px-2 py-0.5 rounded-full bg-white/85 text-[10px] font-bold text-[#5D7B88] tabular-nums">
-                  模拟
+                  4°C
                 </span>
               </div>
 
@@ -117,12 +114,12 @@ export function FridgeView({
                   我的小冰箱 · {totalCount} 颗
                 </h1>
                 <p className="text-xs text-[#7D6874] mt-0.5">
-                  仅存本机 · 计时只作模拟
+                  {readyCount} 颗已定型，点「立即切开」看真实切面
                 </p>
               </div>
             </div>
 
-            <div className="hidden sm:flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={onGoToMake}
@@ -140,7 +137,7 @@ export function FridgeView({
           </div>
 
           {/* CHILLED GLASS SHELF COMPARTMENT */}
-          <div className="relative z-20 px-7 sm:px-11 pt-6 pb-12 space-y-6">
+          <div className="relative z-20 px-7 sm:px-11 pt-6 pb-9 space-y-6">
             {balls.length === 0 ? (
               <div className="py-14 text-center">
                 <p
@@ -188,17 +185,17 @@ export function FridgeView({
                                     : 'text-[#937684]'
                                 }`}
                               >
-                                {isReady ? '已计时' : '模拟中'}
+                                {isReady ? '已定型' : '冷藏中'}
                               </span>
                               <span className="text-[#937684] tabular-nums">
                                 剩 {ball.remainingCount} 颗
                               </span>
                             </div>
 
-                            <h2 className="text-base font-bold text-[#4F3D47] break-all">
+                            <h2 className="text-base font-bold text-[#4F3D47] truncate">
                               {ball.name}
                             </h2>
-                            <p className="text-xs text-[#937684] break-all">
+                            <p className="text-xs text-[#937684] truncate">
                               {INGREDIENT_MAP[ball.selection.outer]?.shortName} ·{' '}
                               {INGREDIENT_MAP[ball.selection.middle]?.shortName} ·{' '}
                               {INGREDIENT_MAP[ball.selection.core]?.shortName}
@@ -215,7 +212,7 @@ export function FridgeView({
                               {ball.moodNote || '留给自己的小点心'}
                             </span>
                             <span className="font-bold tabular-nums text-[#4F3D47] shrink-0">
-                              {isReady ? '模拟完成' : formatCountdown(remainingMs)}
+                              {isReady ? '可立即开吃' : formatCountdown(remainingMs)}
                             </span>
                           </div>
                           <div
@@ -236,7 +233,6 @@ export function FridgeView({
                           </div>
                         </div>
 
-                        <button className="again" onClick={()=>onReplay(encode(ball.mode,ball.selection,ball.size))}>再做这款 · {encode(ball.mode,ball.selection,ball.size)}</button>
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
@@ -309,19 +305,19 @@ export function FridgeView({
 
               {logs.length === 0 ? (
                 <p className="text-sm text-[#8B9EA6] text-center py-4">
-                  试做后可给搭配打分，记下下次想改的地方。
+                  切开第一颗燕麦球后，这里会自动记下你的评分。
                 </p>
               ) : (
                 <div className="divide-y divide-[#DFEEF4]">
-                  {logs.map((log) => (
+                  {logs.slice(0, 6).map((log) => (
                     <div key={log.id} className="flex items-center justify-between gap-4 py-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <button aria-label="从日记再做这款" onClick={()=>onReplay(encode(log.mode,log.selection,log.size))}><Visual item={log}/></button>
+                        <CameoPhoto src={log.image} alt={log.name} size="sm" tone={log.mode} />
                         <div className="min-w-0">
                           <div className="text-sm font-bold text-[#4F3D47] truncate">
                             {log.name}
                           </div>
-                          <div className="text-xs text-[#937684] break-all">
+                          <div className="text-xs text-[#937684] truncate">
                             {log.note || `约 ${log.kcal} kcal`}
                           </div>
                         </div>
@@ -340,7 +336,6 @@ export function FridgeView({
                             }`}
                           />
                         ))}
-                        <button className="p-1" aria-label="删除日记" onClick={()=>onDeleteLog(log.id)}><Trash2 size={16}/></button>
                       </div>
                     </div>
                   ))}
@@ -366,12 +361,12 @@ export function FridgeView({
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#5A3F4C]/38 backdrop-blur-[2px] p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="切面模拟"
+          aria-label="切开查看实物"
         >
           <div className={`w-full sm:max-w-sm bg-white rounded-t-[28px] sm:rounded-[28px] border-2 ${softBorder} p-6 space-y-5 shadow-[0_24px_60px_rgba(120,76,98,0.24)] animate-salon-in`}>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold text-[#937684]">专属开封时刻 · 切面示意</p>
+                <p className="text-xs font-semibold text-[#937684]">专属开封时刻</p>
                 <h3
                   className={`text-lg font-bold ${accentText}`}
                   style={{ fontFamily: 'var(--font-display)' }}
@@ -400,11 +395,18 @@ export function FridgeView({
                   />
                 </CameoFrame>
               ) : (
-                <Visual item={openingBall} big/>
+                <CameoPhoto
+                  key={openingBall.id}
+                  src={openingBall.image}
+                  alt={`${openingBall.name} 写实切面参考图`}
+                  size="lg"
+                  tone={openingBall.mode}
+                  imgClassName="animate-cut-reveal"
+                />
               )}
 
               {revealed && (
-                <div className="w-full space-y-3 pt-4 animate-salon-in">
+                <div className="w-full space-y-3 animate-salon-in">
                   <div className="flex items-center justify-center gap-2">
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button
@@ -439,10 +441,10 @@ export function FridgeView({
             <button
               type="button"
               onClick={confirmEnjoy}
-              disabled={!revealed||!rating}
+              disabled={!revealed}
               className={`w-full h-12 rounded-full ${primaryBtn} text-white text-sm font-bold transition-colors disabled:opacity-65`}
             >
-              {rating?'记下评分 · 减少 1 颗':'先点星星给这颗打分'}
+              吃掉 1 颗并记入日记
             </button>
           </div>
         </div>

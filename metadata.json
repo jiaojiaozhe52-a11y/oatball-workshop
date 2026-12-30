@@ -1,0 +1,6 @@
+{
+  "name": "燕麦球工坊",
+  "description": "甜咸三层燕麦球搭配、保鲜膜摊平与切面预览、隔夜冷藏仪式小工具，收录小红书主流易购食材配方。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

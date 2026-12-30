@@ -75,7 +75,7 @@ export interface CuratedRecipe {
   recommendedOatGrams: BallSize;
   waterMl: number;
   selection: BallSelection;
-  /** 内置 AI 示意图路径，后续可按需替换为任意图片或接入实时生图接口 */
+  /** 内置棚拍实拍图路径，后续可按需替换为任意图片或接入实时生图接口 */
   image: string;
   story: string;
   isHighProtein?: boolean;
@@ -94,6 +94,7 @@ export interface ChilledBall {
   readyAt: number;
   chillHours: number;
   moodNote: string;
+  image: string;
 }
 
 export interface TastingLog {
@@ -106,5 +107,6 @@ export interface TastingLog {
   protein: number;
   rating: number;
   note: string;
+  image: string;
   enjoyedAt: number;
 }

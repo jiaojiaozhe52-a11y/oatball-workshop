@@ -77,7 +77,7 @@ export function generateAutoName(selection: BallSelection): string {
   const cleanOuter = outer.replace(/燕麦|皮/g, '');
   const cleanMid = mid.replace(/酱|泥/g, '');
   const cleanCore = core.replace(/段|块/g, '');
-  return `${cleanOuter}${cleanMid}${cleanCore}球`;
+  return `${cleanOuter}${cleanMid}${cleanCore}燕麦球`.slice(0, 12);
 }
 
 export function formatShoppingChecklist(
@@ -94,11 +94,11 @@ export function formatShoppingChecklist(
     `规格：干燕麦 ${oatGrams}g/颗 × ${count} 颗（单颗约 ${macros.kcal} kcal · 蛋白 ${macros.protein}g）`,
     '',
     ...amounts.map(
-      (a) => `${a.layerLabel}｜${a.ingredient.name}：约 ${a.totalGrams}g（每颗约 ${a.gramsPerBall}g）`
+      (a) => `${a.layerLabel}｜${a.ingredient.name}：${a.totalGrams}g（每颗 ${a.gramsPerBall}g）`
     ),
-    `开水｜每颗约 ${waterMl}ml（共 ${waterMl * count}ml，少量多次边加边拌，按包装说明处理）`,
+    `开水｜每颗约 ${waterMl}ml（共 ${waterMl * count}ml，少量多次边加边拌，焖软 5 分钟）`,
     '',
-    '做法：碗里铺保鲜膜 → 燕麦皮压成薄饼 → 中间抹酱 → 放上夹心 → 提四角收口捏紧，实际处理与保存请参考食材包装说明。',
+    '做法：碗里铺保鲜膜 → 燕麦皮压成薄饼 → 中间抹酱 → 放上夹心 → 提四角收口捏紧，冷藏半小时或隔夜口感最佳。',
     '※ 注：克数与热量按常见食材均值粗略估算，仅作搭配参考，实际请以包装营养表与电子秤为准。',
   ].join('\n');
 }

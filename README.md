@@ -1,38 +1,20 @@
-# 燕麦球工坊 · 话题版工程
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-这是 Google AI Studio 原型的独立分支。用单文件试玩，平台只传构建产出的测试 ZIP。内部记录表不要传到平台或发给品牌。
-运行环境为 Node 24、npm。无需密钥、后端或在线生图。
+# Run and deploy your AI Studio app
 
-```sh
-npm ci
-npm run lint
-npm test
-npm run build
-```
+This contains everything you need to run your app locally.
 
-dist 目录生成独立 HTML 与小红书测试 ZIP。npm run dev 仅供日常浏览器开发。测试包由 esbuild 打包为外部经典脚本，PostCSS 与 Tailwind 3 生成样式。Acorn 检查 ES2017 语法。原项目直接安装存在 esbuild 版本冲突，已调整并提供锁文件。只导出使用中的图片，使用定稿的三张透明蔷薇图和原始餐盘底图，均未重绘。
+View your app in AI Studio: https://ai.studio/apps/f687b5a5-f78b-4b58-a645-b4e671d76973
 
-## 维护
+## Run Locally
 
-- src/utils/relay.ts 的四位码顺序固定，不能重排。首位 1 至 3 为甜口 40、35、50 克，4 至 6 为咸口对应三档，其余三位是三层 ID 索引。以后加克重或商品需做版本设计，旧码继续可读。只按单颗配方恢复。评论快照对应当前配方。
-- src/components/Card.tsx 中只分享生成的图片与可编辑草稿。评论调用前把图片转成临时文件，saveToAlbum=false。署名由用户勾选。网页可下载或预览草稿，不能实际发布。小红书存储与网页预览分开，缺少能力时退回本次体验。新包使用新键 oat_workshop_1，不读取 AI Studio 原型数据。
-- src/utils/storage.ts 读取启动参数，快照字段位置需双账号真机核对。前后台复用同一个页面时是否重放启动参数也需实测。必要时仅用四位码。评论会关掉工具，未保存的选择可凭公开码恢复，草稿内容、图像、取消返回都需验收。当前没有外连、汇总埋点、购买链接、提醒或跨设备同步。写入失败时提示用户截图。
-- src/data/campaign.ts 默认 null。确认规则与授权后可配置食谱页单一主题。只在主题入口和从该入口进入的制作页展示合作标识，分享卡不带品牌。原 Ingredient.sponsored 是历史占位类型，本版未启用。品牌 SKU、商品素材、审核、到期撤回都需要另行落实。例子仅供本机预演，将 campaign 的 null 替换为下方对象并重新构建。
+**Prerequisites:**  Node.js
 
-```ts
-{ id:'demo-1', partner:'示例品牌', title:'同款酸奶，换个夹心', recipeId:'sweet_matcha_blueberry', startsAt:'2026-12-01T00:00:00+08:00', endsAt:'2027-02-01T00:00:00+08:00' }
-```
 
-- src/utils/nutrition.ts 的份量为原始估算。试做后再按各原料建立建议克重并统一供分层图、选料、清单、卡片和冰箱调用。不要将预设图称为实拍。溏心蛋等口味均为搭配示意，计时属于模拟。未核对商用素材授权。
-- 内部记录表按同一统计区间填写。后台未提供的指标写“未提供”。不要把未观察记录填成 0。试用代号避免填真实姓名，品牌仅获得匿名汇总。
-
-## 验收范围
-
-本地 Chromium 测试了分享卡下载、换料、存取、重做、小屏布局等。模拟 window.xhs 测试相册、临时文件、评论草稿、笔记带图及可选署名、无 SDK 和写入失败。npm test 覆盖 384 种有效码往返、预设图匹配、异常输入及活动时间边界。不是创服或真机认证。发布前检查官方最新指引、安卓低版本样式、iOS 和安卓双账号回流、相册拒绝、相册保存实图、表单遮挡、冷启动、缓存清理、版本升级和审核要求。
-
-## 餐盘版维护和上传
-
-- 小红书后台按实际功能核对权限。测试作者菜单、相册、发笔记、发评论与临时图片、本地存储、启动参数和窗口信息。仅在支持的客户端显示对应入口。不要自行拼接所谓蓝链，测试时用另一个账号点击已发评论回流，核实是否出现可用入口和能否恢复配方。标题、正文和话题均可编辑，话题只作为正文文字传递，是否被平台识别要在发布页核验。
-- 单张图使用四位配方码。分享图只保留单颗。手动打开鼓励卡会计入本次提醒，之后不再主动弹出。关注按钮只打开站内指引，不查询关注状态，不调用旧接口。
-- 食材字体切换位于做球页的份数下方，当前页面会话记忆。卡片字体独立。字体许可见 fonts.txt，构建时随 CSS 一起保存。中文标题字体仅含实际使用的部分字形，新增文案需重新制作子集或回退到系统字体。开发调试和图片输出建议以 npm run build 产物为准。
-- src/components/Cut.tsx 用 13 张内置切面素材和分层纹理生成 128 种三层视觉组合，同一配方三种克重共用切面。非原图组合有合成边缘，无法保证实物比例与形状。所有图为模拟，内容并非营养或食品安全指导。发布前复查素材授权和适用的生成内容标注。
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
